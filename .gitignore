@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+
+# Logs and runtime output
+*.log
+npm-debug.log*
+logs/
+wake.log
+
+# Local peer state (inbox, cursors, identity) if pointed inside the repo via CLAUDE_MESSAGE_MCP_HOME
+.claude-message-mcp/
+
+# Test and coverage artifacts
+coverage/
+.nyc_output/
+*.lcov
+
+# Packaging output
+*.tgz
+dist/
+
+# Environment and secrets
+.env
+.env.*
+*.key
+
+# Machine-local tool settings
+.claude/settings.local.json
+.claude/worktrees/
+.vscode/
+.idea/
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini

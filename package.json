@@ -1,0 +1,21 @@
+{
+  "name": "claude-message-mcp",
+  "version": "0.1.0",
+  "description": "MCP server that lets a non-Claude agent join Claude Code cross-session messaging (ListAgents/SendMessage) as a native peer",
+  "main": "src/cli.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "type": "module",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.30.1",
+    "zod": "^4.6.5"
+  },
+  "bin": {
+    "claude-message-mcp": "src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
