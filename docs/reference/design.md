@@ -1,22 +1,21 @@
-# DESIGN — Canonical Specification & Decision Log
+# claude-message-mcp: design
 
-The single source of truth for **why this project is the way it is**. Pre-implementation decisions live
-here; decisions made *during* the build are appended as ADRs in [DECISIONS.md](./DECISIONS.md).
+What is true now, edited in place. Invariants are rules: they live in AGENTS.md, not here.
 
----
+## Purpose
 
-## 1. Problem & goals
-Claude Code sessions on one machine can discover and message each other (`ListAgents` / `SendMessage`), but
-only other Claude Code sessions can take part. Agents like Codex CLI, Gemini/agy, or custom SDK agents can't.
+Claude Code sessions on one machine can discover and message each other (`ListAgents` / `SendMessage`), but only
+other Claude Code sessions can take part. Agents like Codex CLI, Gemini/agy, or custom SDK agents can't.
 
-**North star:** a non-Claude agent joins the network as a first-class peer, and **Claude Code needs no
-changes**. Claude lists it, messages it by name, and gets replies like any other session. Only the external
-agent runs this MCP server.
+**North star:** a non-Claude agent joins the network as a first-class peer, and **Claude Code needs no changes**.
+Claude lists it, messages it by name, and gets replies like any other session. Only the external agent runs this
+MCP server.
 
-Secondary goal: let an *idle* external agent react to incoming messages. A plain MCP server can't start a turn
-in its client, so the server offers the best bounded mechanisms available (§4.4).
+Secondary goal: let an *idle* external agent react to incoming messages. A plain MCP server can't start a turn in
+its client, so the server offers the best bounded mechanisms available (see "Inference on receipt" below).
 
-## 2. Scope (in / out)
+## Scope
+
 **In (v0.x):**
 - Native Windows, same user, same machine (Claude Code named-pipe inboxes).
 - Registering as a peer, authenticated inbound pipe, sending by name/ref/address, durable inbox.
@@ -24,12 +23,27 @@ in its client, so the server offers the best bounded mechanisms available (§4.4
 - Owner/proxy name ownership, `daemon` mode, `--on-message` wake hook.
 
 **Out (for now):**
-- macOS/Linux Unix sockets (roadmapped).
+- macOS/Linux Unix sockets (planned).
 - Remote Control / cloud sessions (they go through Anthropic servers; there's no local path).
 - Changing any Claude Code settings or inbound policy on the user's behalf.
 - Guaranteeing delivery or that the recipient reads a message. A written frame is only a transport fact.
 
-## 3. Architecture overview
+## Public API
+
+The surface versions are measured against; breaking any of it is a breaking change:
+
+- **MCP tools:** the six tools above, their arguments and the shape of their results.
+- **CLI:** `src/cli.js` commands (`serve`, `daemon`), their options and environment equivalents (`CMM_NAME`,
+  `CMM_MODE`, `CMM_ON_MESSAGE`, `CMM_MAX_WAKES_PER_HOUR`, `CMM_CWD`).
+- **Wake hook contract:** the environment a wake command gets (`CMM_PROMPT`, `CMM_FROM`, `CMM_FROM_NAME`,
+  `CMM_MESSAGE_COUNT`, `CMM_PEER_NAME`) and the pending messages as JSON on stdin.
+- **Stored data:** the per-peer state under `~/.claude-message-mcp/peers/` (or `CLAUDE_MESSAGE_MCP_HOME`): the
+  inbox, its read cursor and `wake.log`.
+
+Claude Code's session records, key files and wire frames are Claude's private protocol, not this project's API.
+Following a change in them is a fix here unless it changes one of the surfaces above.
+
+## Architecture
 
 ```
 Claude Code ──SendMessage──▶ \\.\pipe\LOCAL\cc-msg-<hash(name)> ──▶ owner process ──▶ inbox.jsonl ──▶ agent (MCP tools)
@@ -53,7 +67,8 @@ Claude Code ──SendMessage──▶ \\.\pipe\LOCAL\cc-msg-<hash(name)> ──
 - Senders authenticate with `{"type":"auth","token":peerToken}`, then write
   `{msgV:1, msg_id, type:"user", message:{role:"user", content:"<cross-session-message from=… from-name=…>…"}, priority:"next", from:"uds:<pipe>"}`.
 
-## 4. Key design decisions
+### Design choices
+
 1. **Impersonate the registry, not the client.** The peer publishes the same files a Claude session does, so
    Claude's own discovery and security checks apply unchanged. The alternative, a Claude-side tool (the Sable
    `message_sable` approach), would force changes on every Claude session.
@@ -73,25 +88,13 @@ Claude Code ──SendMessage──▶ \\.\pipe\LOCAL\cc-msg-<hash(name)> ──
 6. **Private-protocol isolation.** The format is undocumented. Everything version-sensitive stays in
    `protocol.js`/`registry.js`, and tests pin frames captured from real traffic.
 
-## 5. Load-bearing invariants
-1. **Key before record, withdraw on exit.** Publish the key file before the session record. Remove both when
-   the peer stops, and never leave a record whose owner could be alive but unauthenticatable.
-2. **Only vouched, local targets.** Send only to local `\\.\pipe\…` paths (never UNC/remote, no traversal)
-   whose key file belongs to a live owner.
-3. **Tokens stay secret.** Peer tokens never appear in logs, tool results, the inbox, or any file other than
-   the key file.
-4. **Authenticate before accepting.** An inbound connection delivers nothing unless its first line is a valid
-   auth line (constant-time compare against our token).
-5. **Never overstate permission class.** `from-mode` comes only from explicit operator configuration.
-6. **Never lose an accepted message.** Append to the durable inbox before any wake or acknowledgment. Only
-   explicit tool calls advance the read cursor.
-7. **One registration per process.** Claude keys records by pid.
-8. **Bounded wakes.** The wake hook stays debounced, single-flight, rate-capped, and skipped while a waiter
-   is active. It never loops on its own output.
-9. **Version-sensitive wire details live only in `src/protocol.js` and `src/registry.js`.**
+## What is built
 
-## Appendix — decision log
+- The Windows transport, registry, MCP tools, owner/proxy model and wake hook, with unit tests and multi-process
+  pipe integration tests. Built before the review process existed and not yet reviewed (ADR-0002).
 - Transport and discovery were verified live on 2026-09-25 against Claude Code 2.1.282: native `ListAgents`
   listed a probe peer, `SendMessage` delivered to it, and a reply from it was delivered and answered by name.
-- `notify_when_idle` is gated on `peerFeatures` containing `notify_idle`. We don't advertise it until control
-  frames are implemented.
+- `notify_when_idle` is gated on `peerFeatures` containing `notify_idle`. It isn't advertised until control
+  frames are implemented, so Claude reports "version without idle notices" instead of subscribing.
+- Delivery receipts and hold/refuse notices that Claude sends back are stored as `notice` entries but not
+  interpreted.
