@@ -107,8 +107,7 @@ Process:
   server version); before 1.0.0 every merged task is a release, bumped from its changelog section by
   `tools/release.ts`, and every release passes `--version-file package.json`. Nothing is released or tagged yet
   (package.json says 0.1.0): the first release is `bun tools/release.ts --bump minor --version-file package.json`,
-  which tags `v0.1.0`. The old `0.<milestone>.<feature>` scheme (ADR-0002) is retired by the shared process;
-  ADR-0004, proposed, records that for this repo.
+  which tags `v0.1.0`.
 - Run `bun tools/docs-check.ts` before every commit that touches docs; `--write` regenerates the decision index.
 
 ## Git

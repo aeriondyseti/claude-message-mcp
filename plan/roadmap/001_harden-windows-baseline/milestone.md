@@ -29,8 +29,7 @@ Not stated in the old text. Unix sockets and the wake recipes are milestone 002'
 
 ## 4. Decisions it touches or supersedes
 
-ADR-0002 (the baseline predates the process; 001.01 is the review it calls for), and ADR-0004, proposed to
-supersede it with the same review and the new version rule.
+ADR-0002 (the baseline is reviewed against the empty tree; 001.01 is that review).
 
 ## 5. New invariants
 
