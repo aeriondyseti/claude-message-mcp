@@ -11,7 +11,8 @@ Answers the old text did not give are left empty with a note.
   before any review process existed. It has unit and integration tests but has never been reviewed (ADR-0002).
 - The wire format is a private Claude Code protocol captured from 2.1.282; a Claude Code release could change it,
   and nothing tells the user when they run an unqualified version.
-- Claude's delivery receipts and hold/refuse notices are stored as `notice` entries but not interpreted.
+- Claude's delivery receipts and hold/refuse notices are not interpreted: control frames are stored as raw
+  `control` entries (shown as `notice` by the tools), and text notices arrive as ordinary messages.
 - `notify_when_idle` isn't advertised, so Claude reports "version without idle notices" instead of subscribing.
 
 No pain from actual use is recorded; these are the limits the design and README name.

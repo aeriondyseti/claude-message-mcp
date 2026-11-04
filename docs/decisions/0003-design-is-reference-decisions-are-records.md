@@ -3,7 +3,7 @@ id: ADR-0003
 status: proposed
 date: 2026-11-03
 decision-makers: []
-made-in: docs-migration
+made-in: trunk
 supersedes: [ADR-0001]
 superseded-by:
 tags: [docs]

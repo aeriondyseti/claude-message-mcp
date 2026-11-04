@@ -37,8 +37,9 @@ The surface versions are measured against; breaking any of it is a breaking chan
   `CMM_MODE`, `CMM_ON_MESSAGE`, `CMM_MAX_WAKES_PER_HOUR`, `CMM_CWD`).
 - **Wake hook contract:** the environment a wake command gets (`CMM_PROMPT`, `CMM_FROM`, `CMM_FROM_NAME`,
   `CMM_MESSAGE_COUNT`, `CMM_PEER_NAME`) and the pending messages as JSON on stdin.
-- **Stored data:** the per-peer state under `~/.claude-message-mcp/peers/` (or `CLAUDE_MESSAGE_MCP_HOME`): the
-  inbox, its read cursor and `wake.log`.
+- **Stored data:** everything in a peer's state directory under `~/.claude-message-mcp/peers/` (or
+  `CLAUDE_MESSAGE_MCP_HOME`): the inbox (`inbox.jsonl`), its read cursor, `identity.json` (the stable session id a
+  restarted peer keeps), the `waiting/` waiter markers and `wake.log`.
 
 Claude Code's session records, key files and wire frames are Claude's private protocol, not this project's API.
 Following a change in them is a fix here unless it changes one of the surfaces above.
@@ -96,5 +97,5 @@ Claude Code ──SendMessage──▶ \\.\pipe\LOCAL\cc-msg-<hash(name)> ──
   listed a probe peer, `SendMessage` delivered to it, and a reply from it was delivered and answered by name.
 - `notify_when_idle` is gated on `peerFeatures` containing `notify_idle`. It isn't advertised until control
   frames are implemented, so Claude reports "version without idle notices" instead of subscribing.
-- Delivery receipts and hold/refuse notices that Claude sends back are stored as `notice` entries but not
-  interpreted.
+- Delivery receipts and hold/refuse notices that Claude sends back are not interpreted: control frames are stored
+  as raw `control` entries (shown as `notice` by the tools), and text notices arrive as ordinary messages.

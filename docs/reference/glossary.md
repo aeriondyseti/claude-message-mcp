@@ -23,7 +23,7 @@ The only home of the repo's words. A rename keeps its old word in "Not" until th
 | frame | One JSON line on a pipe: an auth line, a `user` message, or a control frame | |
 | inbox | The durable, append-only per-name message store under `~/.claude-message-mcp/peers/`, shared by owner and proxies | |
 | read cursor | The inbox position past which messages are unread; only explicit tool calls advance it | |
-| notice | A frame or text Claude sends back about delivery (receipt, hold, refuse, expire, idle), stored as a `notice` entry | |
+| notice | What Claude sends back about delivery (receipt, hold, refuse, expire, idle). A control frame is stored as a `control` entry and shown as `notice` by the tools; a text notice (`[Cross-session delivery notice]`) arrives as an ordinary message | |
 | waiter | An agent blocked in `wait_for_messages`; while one is active, the wake hook is skipped | |
 | wake hook | The owner's mechanism for an idle agent: when messages arrive and no waiter is active, it runs the `--on-message` command (the wake command), debounced, one at a time and capped per hour | |
-| daemon | `src/cli.js daemon`: an owner kept running with no interactive MCP client, so the peer stays reachable and wakeable | |
+| daemon | `src/cli.js daemon`: an instance kept running with no MCP client, so the peer stays reachable and wakeable; it is the owner, or a proxy that takes over when the owner exits | |

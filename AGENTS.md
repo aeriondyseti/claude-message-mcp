@@ -5,8 +5,8 @@
 An MCP server that lets a non-Claude agent (Codex CLI, agy, a custom SDK agent) join Claude Code's local
 cross-session messaging as a native peer: it registers in Claude's `~/.claude/sessions` registry and speaks its
 named-pipe protocol, so Claude Code lists the agent in `ListAgents` and messages it with `SendMessage`, with no
-changes on the Claude side. Native Windows only so far; the baseline was built before the process and has not been
-reviewed. The full picture is in `docs/reference/design.md`.
+changes on the Claude side. Native Windows only so far. The full picture, including what is built and its state,
+is in `docs/reference/design.md`.
 
 ## Docs
 
@@ -101,10 +101,12 @@ Process:
   derives.
 - Links point from temporary things to permanent ones: decision records and CHANGELOG never cite plan/.
 - An agent's decision is a new record with `status: proposed`. Records are superseded, never amended.
-- Versions: semver, tagged `v<X.Y.Z>`, single-sourced in `package.json` (`version`); before 1.0.0 every merged
-  task is a release, bumped from its changelog section by `tools/release.ts`. Nothing is released or tagged yet
+- Versions: semver, tagged `v<X.Y.Z>`, held in `package.json` (`version`, which `src/cli.js` reports as the MCP
+  server version); before 1.0.0 every merged task is a release, bumped from its changelog section by
+  `tools/release.ts`, and every release passes `--version-file package.json`. Nothing is released or tagged yet
   (package.json says 0.1.0): the first release is `bun tools/release.ts --bump minor --version-file package.json`,
-  which tags `v0.1.0`. The old `0.<milestone>.<feature>` scheme is retired.
+  which tags `v0.1.0`. The old `0.<milestone>.<feature>` scheme (ADR-0002) is retired by the shared process;
+  ADR-0004, proposed, records that for this repo.
 - Run `bun tools/docs-check.ts` before every commit that touches docs; `--write` regenerates the decision index.
 
 ## Git
