@@ -302,8 +302,9 @@ export function fullCheckFrom(agents: string): string[] | null {
   const lines = agents.replace(/\r\n/g, "\n").split("\n");
   const at = lines.findIndex((l) => /^\s*(?:\*\*)?the full check\b/i.test(l));
   if (at >= 0) {
+    // The intro may wrap over several lines: take the first fence before the next heading.
     let i = at + 1;
-    while (i < lines.length && lines[i].trim() === "") i++;
+    while (i < lines.length && !/^\s*(`{3,}|~{3,})/.test(lines[i]) && !/^\s*#{1,6}\s/.test(lines[i])) i++;
     const open = lines[i]?.match(/^\s*(`{3,}|~{3,})/);
     if (open) {
       const cmds: string[] = [];
@@ -623,7 +624,7 @@ if (import.meta.main) {
     }
     runCheck(plan.root, plan.check);
     const sha = applyRelease(plan);
-    console.log(`release: committed ${sha} and tagged ${plan.tag}. Nothing was pushed; Kevin pushes with git push --follow-tags.`);
+    console.log(`release: committed ${sha} and tagged ${plan.tag}. Nothing was pushed; push with git push --follow-tags when the owner says so.`);
   } catch (e) {
     console.error(`release: refused: ${(e as Error).message}`);
     process.exit(1);

@@ -26,6 +26,8 @@ is in `docs/reference/design.md`.
 | Glossary | The domain terms, and the words not to use | `docs/reference/glossary.md` |
 | Security | Trust boundaries: the pipe listener, tokens, the wake command | `docs/reference/security.md` |
 | Docs check | Checks ids, statuses, cited paths, the decision index | `tools/docs-check.ts` |
+| Release | Cuts a release from `[Unreleased]`, by the bump table | `tools/release.ts` |
+| Owner | Accepts proposed records; docs-check names the index section after it | `Kevin` |
 
 ## Folder tree
 

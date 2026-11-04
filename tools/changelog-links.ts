@@ -10,7 +10,7 @@
  *                none for a root changelog, the folder's name for one in a folder
  *
  * [Unreleased]: <url>/compare/<latest tag>...HEAD
- * [X.Y.Z]:      <url>/compare/<previous tag>...<tag>    (the lowest: <url>/releases/tag/<tag>)
+ * [X.Y.Z]:      <url>/compare/<previous listed version's tag>...<tag>    (the lowest: <url>/releases/tag/<tag>)
  * Only versions with both a heading and a tag get a link. Without a web `origin`
  * remote it changes nothing and says so. Self-contained: Bun and git only.
  */
@@ -99,16 +99,22 @@ export function renderLinks(text: string, tags: string[], url: string, prefix: s
     if (m && m[1] !== "Unreleased" && parseSemver(m[1])) headings.push(m[1]);
   }
 
+  // Compare each version with the previous version the CHANGELOG itself lists, not the previous tag: a
+  // pre-release tag with no heading of its own (v2.5.0-dev.3) must not become 3.0.0's base.
+  const headed = tagged.filter((t) => headings.includes(t.v.raw));
   const out: string[] = [];
-  if (unreleased && tagged.length) out.push(`[Unreleased]: ${url}/compare/${tagged[tagged.length - 1].tag}...HEAD`);
+  // [Unreleased] compares from the newest listed version; failing that, the newest stable tag; failing that, any.
+  const stable = tagged.filter((t) => !t.v.raw.includes("-"));
+  const base = headed[headed.length - 1] ?? stable[stable.length - 1] ?? tagged[tagged.length - 1];
+  if (unreleased && base) out.push(`[Unreleased]: ${url}/compare/${base.tag}...HEAD`);
   const untagged: string[] = [];
   for (const h of headings) {
-    const i = tagged.findIndex((t) => t.v.raw === h);
+    const i = headed.findIndex((t) => t.v.raw === h);
     if (i < 0) {
       untagged.push(h);
       continue;
     }
-    out.push(i === 0 ? `[${h}]: ${url}/releases/tag/${tagged[i].tag}` : `[${h}]: ${url}/compare/${tagged[i - 1].tag}...${tagged[i].tag}`);
+    out.push(i === 0 ? `[${h}]: ${url}/releases/tag/${headed[i].tag}` : `[${h}]: ${url}/compare/${headed[i - 1].tag}...${headed[i].tag}`);
   }
 
   // drop the old version and Unreleased references, keep every other line
